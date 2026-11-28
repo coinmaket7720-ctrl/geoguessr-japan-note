@@ -21,7 +21,7 @@
 <title>ジオゲ日本ノート</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* レイアウト: 1カラムのスマホ優先。上に固定ヘッダー（ランク＋タブ）、下に固定ナビ。カードは丸く厚めのボタン風 */
+/* レイアウト: 1カラムのスマホ優先。上に固定ヘッダー（タブ）。カードは丸く厚めのボタン風 */
 :root{
   --bg:#f3f6ff; --panel:#ffffff; --panel2:#eaf0ff; --text:#1d2340; --sub:#5b648a; --line:#d9e1f6;
   --accent:#3d6bff; --accent-ink:#ffffff;
@@ -148,6 +148,8 @@ main{padding-block:8px 120px}
 .zc .zn{font-weight:800;line-height:1.35;margin-top:4px}
 .zc .zr{color:var(--lc);font-size:13px;font-weight:800;letter-spacing:.05em}
 .zc .zf{font-size:14px;color:var(--sub);line-height:1.5;margin-top:4px}
+.zc .zp{font-size:14px;font-weight:700;line-height:1.5;margin-top:4px}
+.zc .zj{margin-top:8px;border:none;background:var(--panel2);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;box-shadow:0 2px 0 var(--press)}
 .zc.off{border-top-color:var(--line);background:var(--panel2);box-shadow:none}
 .zc.off .ze{filter:grayscale(1) opacity(.35)}
 .zc.off .zn{color:var(--sub)}
@@ -521,6 +523,13 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 .pf-m{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
 .pf-ic{flex:none;width:52px;height:60px;display:grid;place-items:center;background:var(--panel2);border-radius:12px}
 .pf-ic svg{display:block}
+.pf-icw{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pf-tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:11px;font-weight:800;line-height:1.7;white-space:nowrap}
+.pf-tag.fg{background:var(--panel2);color:var(--sub)}
+.pf-tag.ph{background:#ffd400;color:#1b1f24;margin:0 0 6px}
+.pf-m.pf-hasph{flex-direction:column;gap:2px}
+.pf-ph{width:100%}
+.pf-ph .phc{margin:0;box-shadow:none;border:2px solid var(--line)}
 .pf-em{font-size:28px;line-height:1}
 .pf-mt{min-width:0;flex:1;line-height:1.5}
 .pf-mt b{font-weight:800}
@@ -567,18 +576,16 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
   <div class="gut"><div class="in">
     <div class="hrow">
       <div class="logo">🗾 ジオゲ日本ノート</div>
-      <div class="minirank" id="miniRank" title="いまのランク"></div>
       <button class="iconbtn" id="themeBtn" aria-label="配色を切り替え">🌗</button>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabRef" aria-selected="true">🔎 早見表</button>
-      <button class="tab" role="tab" id="tabLearn" aria-selected="false">📘 まなぶ</button>
+      <button class="tab" role="tab" id="tabZukan" aria-selected="false">🗂️ 手がかり図鑑</button>
     </div>
   </div></div>
 </header>
 
 <main class="gut"><div class="in">
-  <section id="viewLearn"></section>
   <section id="viewRef" hidden>
     <div class="search" id="searchBox">
       <input id="q" type="search" placeholder="検索（例: 052、楕円、三河）" autocomplete="off" enterkeyhint="search" aria-label="早見表を検索">
@@ -587,16 +594,10 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
     <div class="count" id="count"></div>
     <div id="results"></div>
   </section>
+  <section id="viewZukan" hidden></section>
 </div></main>
 
-<nav class="nav gut" id="nav" hidden><div class="in">
-  <button id="prevBtn">← もどる</button>
-  <button id="listBtn">📚 一覧</button>
-  <button id="nextBtn" class="primary">✅ 読んだ！</button>
-</div></nav>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="party" hidden><div class="pc"><div class="pe" id="partyE"></div><h2 id="partyT"></h2><p id="partyP"></p><button id="partyBtn">やったね！</button></div></div>
-
 <script>
 "use strict";
 document.documentElement.lang = "ja";
@@ -961,7 +962,7 @@ const PLATE = [
 PLATE.forEach(([p,n])=>REF.push({c:"plate", t:p, b:n, mini:true, wide:true, k:"ナンバー"}));
 REF.push({c:"plate", t:"🎨 プレートの色", b:"白＝普通車の自家用／黄＝軽の自家用／緑＝事業用／黒＝軽の事業用。「富士山」は山梨と静岡の両方にあるよ。ストビューだとぼかされてることが多いよ。", k:"ナンバー", top:true});
 
-/* 豆知識（レッスンのネタを早見表にも） */
+/* 豆知識（図鑑カードのネタを早見表にも） */
 LESSONS.forEach((l,i)=>{l.id=i;});
 const PT = [
 "交差点で道路番号が2本クロスしてたら、地図でその交点を探せば一発！",
@@ -1697,7 +1698,7 @@ geo: () => {
     + `<p class="rv-sub rv-c">画面の上の方角バー。解答マップは北が上</p>`
     + map
     + rv_legend([["#7fb2ff","日本海側","北・西がひらける"],["#8fe3cf","太平洋側","東・南がひらける"],["#ffd75e","瀬戸内側","山陽・香川など"]])
-    + rv_note("イメージ図。塗ったのはレッスンに出てくる県の例だよ（青森は西が日本海側）")
+    + rv_note("イメージ図。塗ったのは代表的な県の例だよ（青森は西が日本海側）")
   );
 },
 
@@ -1817,11 +1818,11 @@ const pf_icon = (spec, lb) => { const [k,...a] = spec;
 /* 県データ: [県名, 地方キー, よみ, ランク(3=決め手あり 2=絞り込み用 1=情報少なめ), Wiki県ページなし?, 目印[ [図, 目印, 強さ, ひとこと, 出典[]] ], 県のひとこと] */
 const PREFS = [
 ["北海道","hk","ほっかいどう",3,0,[
- [["yab"],"矢羽根（下向きの矢印がついた路肩のポール）","強","雪で路肩が見えなくなったとき用。東北・新潟の山の中にたまにあるくらいで、「99%で北海道」と言われるよ",["P","S"]],
+ [["yab"],"矢羽根（下向きの矢印がついた路肩のポール）","強","雪で路肩が見えなくなったとき用。東北・新潟の山の中にたまにあるくらいで、「99%で北海道」と言われるよ",["P","S"],"c_arrowpole_0"],
  [["chev"],"ガードレールの赤白シェブロン（矢印形）シール","中〜強","標識ポールの白っぽいシール・太い白巻き、信号ポールの白い帯2本も北海道らしさ。ポールに巻いたシェブロンなら奈良の可能性もあるよ",["N","C"]],
- [["cyr"],"根室市：交差点名の標識にロシア語（キリル文字）","強（市単位）","稚内は青看板・バス停・お店の看板にロシア語。交差点名の標識に併記があれば根室、で見分けられるよ",["W","N"]],
+ [["cyr"],"根室市：交差点名の標識にロシア語（キリル文字）","強（市単位）","稚内は青看板・バス停・お店の看板にロシア語。交差点名の標識に併記があれば根室、で見分けられるよ。写真は稚内の青看板",["W","N"],"c_wakkanai_cyr_1"],
  [["hyd",["#e2463b","#2f7fe0","#ffd23f"]],"小樽市：消火栓が赤・青・黄（2色のものも）","強（市単位）","坂が多くて水道の系統が40もあるから、系統がひと目で分かるよう色分けしてるんだって（市の公式説明）",["Oo","N"]],
- [["hyd",["#ffd23f"]],"札幌市・函館市：黄色い消火栓","中（市単位）","赤だと火の色にまぎれて見えにくいから黄色、という説明。函館は突起3つの形",["N"]],
+ [["hyd",["#ffd23f"]],"札幌市・函館市：黄色い消火栓","中（市単位）","赤だと火の色にまぎれて見えにくいから黄色、という説明。函館は突起3つの形",["N"],"c_hydrant_sapporo_0"],
  [["em","🏪"],"セイコーマート・灯油のホームタンク・巨大なフキ・碁盤の目の街","中","セイコーマートは道外にも少しあるから、それだけで決めないでね",["G"]]
 ]],
 ["青森","th","あおもり",2,0,[
@@ -1928,7 +1929,8 @@ const PREFS = [
  [["pole",[["b","#ffd23f",30,4],["w","#ffd23f",16,12],["w","#2f7fe0",8,12]]],"標識ポールの黄色い帯＋「C＋大きな数字3桁」の黄色い長方形ステッカー","中","上に青いのがつくことも",["C"]]
 ]],
 ["島根","cg","しまね",2,1,[
- [["pole",[["o","#e2463b",14],["b","#ffd23f",20,2],["b","#ffd23f",24,2]]],"標識ポールの小さい丸＋しましまのステッカー（丸の色はいろいろ）","中","赤茶色の石州瓦の屋根（島根・山陰〜広島北部）も目印",["C","N","G"]]
+ [["pole",[["o","#e2463b",14],["b","#ffd23f",20,2],["b","#ffd23f",24,2]]],"標識ポールの小さい丸＋しましまのステッカー（丸の色はいろいろ）","中","",["C"]],
+ [["em","🏠"],"赤茶色の石州瓦の屋根","中","島根・山陰〜広島北部で見られるよ。写真はおとなりの鳥取県倉吉市の町並み",["N","G"],"c_sekishu_0"]
 ]],
 ["岡山","cg","おかやま",2,0,[
  [["bol","oct",[["#e2463b",26]],1],"八角形の反射板＋赤い帯＋根元がななめにつながるボラード","中〜強","岡山だけ（Plonk It）",["P"]],
@@ -1992,8 +1994,14 @@ const pf_body = (P) => {
   const [n,rk,yomi,tier,nowiki,marks,] = P, reg = rv_REG.find(r=>r[0]===rk);
   return `<div class="pf-top"><span class="pf-tier t${tier}">${pf_TIER[tier][1]}</span><span class="pf-reg" style="--rc:${reg[2]}">${reg[1]}</span>${nowiki?`<span class="pf-nw">日本語Wikiに県ページなし</span>`:""}</div>`
    + (tier===1 ? `<p class="pf-few">⚠️ 情報少なめの県だよ。ここの目印だけで決めず、局番・電柱・看板の文字とセットで使ってね</p>` : "")
-   + marks.map(([ic,t,lv,d,src])=>`<div class="pf-m"><span class="pf-ic">${pf_icon(ic, t)}</span><div class="pf-mt"><b>${t}</b> <i class="pf-lv ${pf_lvc(lv)}">${lv}</i>${d?`<span class="pf-d">${d}</span>`:""}${pf_srcs(src)}</div></div>`).join("");
+   + marks.map(([ic,t,lv,d,src,ph])=>{
+      const P = ph && pf_ph(ph), txt = `<div class="pf-mt"><b>${t}</b> <i class="pf-lv ${pf_lvc(lv)}">${lv}</i>${d?`<span class="pf-d">${d}</span>`:""}${pf_srcs(src)}</div>`;
+      return P ? `<div class="pf-m pf-hasph"><div class="pf-ph"><span class="pf-tag ph">📷 実際の写真</span>${phCard(P)}</div>${txt}</div>`
+               : `<div class="pf-m"><span class="pf-icw"><span class="pf-ic">${pf_icon(ic, t)}</span><span class="pf-tag fg">図解</span></span>${txt}</div>`;
+    }).join("");
 };
+/* 写真は PHOTOS（Wikimedia Commons の自由ライセンス写真）から key で引く */
+const pf_ph = k => PHOTOS.find(p=>p.key===k);
 const pf_full = n => n==="北海道" ? n : n==="東京" ? "東京都" : (n==="京都"||n==="大阪") ? n+"府" : n+"県";
 PREFS.forEach(P=>{
   const [n,rk,yomi,tier,nowiki,marks] = P;
@@ -2018,150 +2026,37 @@ const store = {
 const $ = id => document.getElementById(id);
 const byLevel = k => LESSONS.filter(l=>l.lv===k);
 const LV = k => LEVELS.find(x=>x.key===k);
-const state = {
-  tab: store.get("tab","ref"), sub: store.get("sub","lessons"), level: store.get("level","b"),
-  lesson: null, read: new Set(store.get("read",[])), cat: "all", q: "",
-  fun: Math.floor(Math.random()*LESSONS.length), resetArm:false
-};
-const RANKS = [[0,"🔰","ジオゲ見習い"],[50,"🚗","ドライブ好き"],[120,"🪧","看板ハンター"],[200,"⚡","電柱マニア"],[300,"🗾","ご当地博士"],[410,"👑","日本マスター"]];
-const TOTAL = LESSONS.reduce((s,l)=>s+LV(l.lv).xp,0);
-const xpNow = () => [...state.read].reduce((s,id)=>s+(LESSONS[id]?LV(LESSONS[id].lv).xp:0),0);
-const rankIdx = xp => { let r=0; RANKS.forEach((x,i)=>{ if(xp>=x[0]) r=i; }); return r; };
-
-function renderMini(){
-  const xp=xpNow(), ri=rankIdx(xp), r=RANKS[ri];
-  $("miniRank").innerHTML = `<span>${r[1]}</span><span>Lv.${ri+1}</span><span class="mb"><i style="width:${Math.round(xp/TOTAL*100)}%"></i></span>`;
-}
-
-/* ================= まなぶ ================= */
-function playerCard(){
-  const xp=xpNow(), ri=rankIdx(xp), r=RANKS[ri], nx=RANKS[ri+1];
-  const line = nx ? `⭐ ${xp} / ${TOTAL} XP ・ つぎの「${nx[2]}」まで あと${nx[0]-xp}XP` : `⭐ ${xp} / ${TOTAL} XP ・ 全レッスン制覇！おめでとう 🎉`;
-  return `<div class="player"><div class="rank"><span class="remoji">${r[1]}</span><div><small>いまのランク Lv.${ri+1}</small><b>${r[2]}</b></div></div>
-    <div class="xpbar"><i style="width:${Math.round(xp/TOTAL*100)}%"></i></div><div class="xpline">${line}</div></div>`;
-}
+const state = { tab: store.get("tab","ref"), cat: "all", q: "", fun: Math.floor(Math.random()*LESSONS.length) };
+/* 旧版（まなぶ・XP）の記録は使わなくなったので片づける */
+["read","level","sub"].forEach(k=>{ try{ localStorage.removeItem("ggjp2_"+k); }catch(e){} });
+/* ================= 手がかり図鑑 ================= */
 function funCard(){
   const l = LESSONS[state.fun];
   return `<div class="funcard"><div class="fh">💡 人に言いたくなる ご当地ネタ</div><p>${l.fun}</p>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="from">${l.e} ${LV(l.lv).name}「${l.t}」より</span><button class="smallbtn" id="funBtn">🎲 ほかのネタ</button></div></div>`;
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="from">${l.e} 図鑑 No.${String(l.id+1).padStart(2,"0")}「${l.t}」より</span><button class="smallbtn" id="funBtn">🎲 ほかのネタ</button></div></div>`;
 }
-function renderLearn(){
-  renderMini();
-  const v = $("viewLearn");
-  if(state.lesson!==null){ renderLesson(); return; }
-  $("nav").hidden = true;
-  const nRead = state.read.size;
-  let h = playerCard() + funCard() +
-    `<div class="seg"><button data-sub="lessons" aria-pressed="${state.sub==="lessons"}">📚 レッスン</button><button data-sub="zukan" aria-pressed="${state.sub==="zukan"}">🗂️ 手がかり図鑑 ${nRead}/${LESSONS.length}</button></div>`;
-  if(state.sub==="lessons"){
-    const lv = LV(state.level);
-    h += "<div class='levels'>";
-    LEVELS.forEach(L=>{
-      const ls=byLevel(L.key), d=ls.filter(l=>state.read.has(l.id)).length;
-      h += `<button class="lv" style="--lc:${L.color}" aria-pressed="${L.key===state.level}" data-lv="${L.key}"><div class="le">${d===ls.length?L.badge:L.e}</div><b>${L.name}</b><small>${d}/${ls.length} クリア</small><div class="bar"><i style="width:${Math.round(d/ls.length*100)}%"></i></div></button>`;
-    });
-    h += `</div><p class="lvdesc"><strong>${lv.e} ${lv.name}「${lv.nick}」</strong>　${lv.desc}</p><ul class="list" style="--lc:${lv.color}">`;
-    byLevel(state.level).forEach(l=>{
-      const done = state.read.has(l.id);
-      h += `<li><button class="item${done?" done":""}" data-ls="${l.id}"><span class="ic">${l.e}${done?"<span class='ck'>✓</span>":""}</span><span class="tt">${l.t}<span class="ss">${l.s}</span></span><span class="xp">${done?"クリア":"+"+lv.xp+"XP"}</span></button></li>`;
-    });
-    h += "</ul><p class='note'>上から順に読むのがおすすめだよ。「読んだ！」を押すとXPがたまって、図鑑にカードが増えていくよ。記録はこの端末のブラウザにだけ保存されるよ。</p>" + FEEDBACK;
-  } else {
-    h += "<div class='badges'>";
-    LEVELS.forEach(L=>{
-      const ls=byLevel(L.key), d=ls.filter(l=>state.read.has(l.id)).length, on=d===ls.length;
-      h += `<div class="badge${on?"":" off"}"><span class="be">${L.badge}</span>${L.name}クリア<br><span style="color:var(--sub);font-size:12px">${on?"ゲット済み！":d+"/"+ls.length}</span></div>`;
+function renderZukan(){
+  let h = funCard() + `<p class="note">日本マップの手がかりカード ${LESSONS.length}枚。くわしい見分けかたは、各カードのボタンから早見表で引いてね。</p>`;
+  LEVELS.forEach((L,li)=>{
+    const ls = byLevel(L.key), stars = "★".repeat(li+1);
+    h += `<div class="zhead"><b>${L.e} ${L.name}のカード</b><span>${ls.length}枚</span></div><div class="zgrid" style="--lc:${L.color}">`;
+    ls.forEach(l=>{
+      const cat = CATS.find(c=>c.k===l.cat);
+      h += `<div class="zc"><div class="ze">${l.e}</div><div class="zr">${stars} No.${String(l.id+1).padStart(2,"0")}</div><div class="zn">${l.t}</div><div class="zp">${l.pt}</div><div class="zf">${l.fun}</div>${cat?`<button class="zj" data-jump="${l.cat}">🔎 ${cat.n}</button>`:""}</div>`;
     });
     h += "</div>";
-    LEVELS.forEach(L=>{
-      const ls=byLevel(L.key), d=ls.filter(l=>state.read.has(l.id)).length;
-      h += `<div class="zhead"><b>${L.e} ${L.name}のカード</b><span>${d}/${ls.length}枚</span></div><div class="zgrid" style="--lc:${L.color}">`;
-      ls.forEach((l,i)=>{
-        const on = state.read.has(l.id), stars = "★".repeat(LEVELS.indexOf(L)+1);
-        h += on
-          ? `<div class="zc"><div class="ze">${l.e}</div><div class="zr">${stars} No.${String(l.id+1).padStart(2,"0")}</div><div class="zn">${l.t}</div><div class="zf">${l.fun}</div></div>`
-          : `<div class="zc off"><div class="ze">${l.e}</div><div class="zr">${stars} No.${String(l.id+1).padStart(2,"0")}</div><div class="zn">？？？</div><div class="zf">${L.name}レッスン${i+1}を読むとゲット</div></div>`;
-      });
-      h += "</div>";
-    });
-    h += `<button class="reset" id="resetBtn">${state.resetArm?"⚠️ ほんとにリセットする？もう一回押してね":"記録をリセット"}</button>`;
-  }
-  v.innerHTML = h;
+  });
+  $("viewZukan").innerHTML = h + FEEDBACK;
 }
-function renderLesson(){
-  const l = LESSONS[state.lesson], L = LV(l.lv), ls = byLevel(l.lv), idx = ls.indexOf(l);
-  const sec = (cls,ttl,arr)=>`<div class="sec ${cls}"><h3>${ttl}</h3><ul>${arr.map(x=>"<li>"+x+"</li>").join("")}</ul></div>`;
-  const cat = CATS.find(c=>c.k===l.cat);
-  let fig = "";
-  try{ fig = FIGS[l.id] ? FIGS[l.id]() : ""; }catch(e){ fig = ""; }
-  $("viewLearn").innerHTML = `<article class="lesson" style="--lc:${L.color}"><span class="pill">${L.e} ${L.name} ${idx+1} / ${ls.length}</span>
-    <div class="ttl"><span class="em">${l.e}</span><h2>${l.t}</h2></div>`+
-    (fig ? `<div class="lfig">${fig}</div>` : `<div class="big">${l.e}</div>`)+
-    `<div class="ptbox">${l.pt}</div>`+
-    phBlock(phList(p=>p.lessons.includes(l.id)))+
-    `<details class="more"><summary><span class="o">📖 もっと詳しく</span><span class="c">とじる</span></summary>`+
-    sec("s-look","👀 ここを見て",l.look)+
-    sec("s-how","🔍 見分けかた",l.how)+
-    sec("s-ok","📍 これで決まり！",l.ok)+
-    sec("s-warn","⚠️ ひっかけ注意",l.warn)+
-    `<div class="funbox"><b>💡 人に言いたくなる豆知識</b>${l.fun}</div>`+
-    (cat?`<button class="jump" data-jump="${l.cat}">🔎 早見表の「${cat.n}」をのぞく</button>`:"")+
-    `</details></article>`;
-  $("nav").hidden = false;
-  $("nav").style.setProperty("--lc", L.color);
-  $("prevBtn").disabled = l.id===0;
-  const last = l.id===LESSONS.length-1, read = state.read.has(l.id);
-  $("nextBtn").textContent = !read ? `✅ 読んだ！ +${L.xp}XP` : (last ? "🏁 一覧へ" : "つぎへ →");
-}
-function openLesson(id){ state.lesson=id; state.level=LESSONS[id].lv; store.set("level",state.level); renderLearn(); window.scrollTo(0,0); }
-function toList(){ state.lesson=null; renderLearn(); window.scrollTo(0,0); }
-
-function markRead(id){
-  const l = LESSONS[id], L = LV(l.lv);
-  const before = rankIdx(xpNow());
-  state.read.add(id); store.set("read",[...state.read]);
-  const after = rankIdx(xpNow());
-  renderMini();
-  toast(`+${L.xp}XP！ 図鑑に「${l.e} ${l.t}」が仲間入り 🎉`);
-  const lvDone = byLevel(l.lv).every(x=>state.read.has(x.id));
-  if(lvDone) party(L.badge, `${L.name}クリア！`, after!==before ? `ランクアップ！「${RANKS[after][1]} ${RANKS[after][2]}」になったよ` : `${L.name}の手がかりカードをぜんぶ集めたよ`);
-  else if(after!==before) party(RANKS[after][1], "ランクアップ！", `「${RANKS[after][2]}」になったよ`);
-}
-
-$("viewLearn").addEventListener("click",e=>{
+$("viewZukan").addEventListener("click",e=>{
   const b = e.target.closest("button"); if(!b) return;
-  if(b.id==="funBtn"){ let n; do{ n=Math.floor(Math.random()*LESSONS.length); }while(n===state.fun && LESSONS.length>1); state.fun=n; renderLearn(); return; }
-  if(b.id==="resetBtn"){
-    if(state.resetArm){ state.read.clear(); store.set("read",[]); state.resetArm=false; toast("記録をリセットしたよ"); }
-    else state.resetArm=true;
-    renderLearn(); return;
-  }
-  state.resetArm=false;
-  if(b.dataset.sub){ state.sub=b.dataset.sub; store.set("sub",state.sub); renderLearn(); }
-  else if(b.dataset.lv){ state.level=b.dataset.lv; store.set("level",state.level); renderLearn(); }
-  else if(b.dataset.ls){ openLesson(+b.dataset.ls); }
-  else if(b.dataset.jump){ state.cat=b.dataset.jump; state.q=""; $("q").value=""; setTab("ref"); }
+  if(b.id==="funBtn"){ let n; do{ n=Math.floor(Math.random()*LESSONS.length); }while(n===state.fun && LESSONS.length>1); state.fun=n; renderZukan(); return; }
+  if(b.dataset.jump){ state.cat=b.dataset.jump; state.q=""; $("q").value=""; setTab("ref"); }
 });
-$("prevBtn").onclick=()=>{ if(state.lesson>0) openLesson(state.lesson-1); };
-$("listBtn").onclick=toList;
-$("nextBtn").onclick=()=>{
-  const id = state.lesson;
-  if(!state.read.has(id)){ markRead(id); }
-  if(id<LESSONS.length-1) openLesson(id+1); else toList();
-};
 
 /* ================= 演出 ================= */
 let toastT;
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2400); }
-function party(e,title,msg){
-  $("partyE").textContent=e; $("partyT").textContent=title; $("partyP").textContent=msg; $("party").hidden=false;
-  const box=document.createElement("div"); box.className="confetti";
-  const cols=["#ff5d73","#ffbf1f","#2ec4b6","#3d6bff","#a35bff","#18a865"];
-  for(let i=0;i<46;i++){ const c=document.createElement("i"); c.style.left=Math.random()*100+"vw"; c.style.background=cols[i%cols.length]; c.style.animationDelay=(Math.random()*.6)+"s"; c.style.animationDuration=(1.5+Math.random())+"s"; box.appendChild(c); }
-  document.body.appendChild(box); setTimeout(()=>box.remove(),3200);
-}
-$("partyBtn").onclick=()=>{ $("party").hidden=true; };
-$("party").addEventListener("click",e=>{ if(e.target.id==="party") $("party").hidden=true; });
 
 /* ================= 早見表 ================= */
 const strip = s => s.replace(/<[^>]+>/g,"");
@@ -2229,14 +2124,14 @@ $("results").addEventListener("keydown",e=>{ const t=e.target.closest(".rv-tap")
 /* ================= タブ・テーマ ================= */
 function setTab(t){
   state.tab=t; store.set("tab",t);
-  $("tabLearn").setAttribute("aria-selected",t==="learn");
+  $("tabZukan").setAttribute("aria-selected",t==="zukan");
   $("tabRef").setAttribute("aria-selected",t==="ref");
-  $("viewLearn").hidden = t!=="learn";
+  $("viewZukan").hidden = t!=="zukan";
   $("viewRef").hidden = t!=="ref";
-  if(t==="learn") renderLearn(); else { $("nav").hidden=true; renderMini(); renderRef(); }
+  if(t==="zukan") renderZukan(); else renderRef();
   window.scrollTo(0,0);
 }
-$("tabLearn").onclick=()=>setTab("learn");
+$("tabZukan").onclick=()=>setTab("zukan");
 $("tabRef").onclick=()=>setTab("ref");
 const THEMES=["auto","dark","light"], TICON={auto:"🌗",dark:"🌙",light:"☀️"}, TNAME={auto:"自動",dark:"ダーク",light:"ライト"};
 function applyTheme(t){
@@ -2248,7 +2143,7 @@ $("themeBtn").onclick=()=>{ theme=THEMES[(THEMES.indexOf(theme)+1)%3]; store.set
 function setHH(){ document.documentElement.style.setProperty("--hh",$("hdr").offsetHeight+"px"); }
 window.addEventListener("resize",setHH); setHH();
 
-setTab(state.tab==="learn"?"learn":"ref");
+setTab(state.tab==="zukan"?"zukan":"ref");
 </script>
 
 <script>

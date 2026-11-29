@@ -142,7 +142,8 @@ main{padding-block:8px 120px}
 .badge{background:var(--panel);border-radius:18px;padding:10px 4px;text-align:center;box-shadow:0 4px 0 var(--press);font-weight:800;font-size:14px}
 .badge .be{font-size:32px;line-height:1.3;display:block}
 .badge.off{opacity:.45;filter:grayscale(1)}
-.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.zgrid{display:grid;grid-template-columns:1fr;gap:12px}
+.zc .zh{display:flex;gap:10px;align-items:center}
 .zc{background:var(--panel);border-radius:18px;padding:12px;box-shadow:0 4px 0 var(--press);border-top:6px solid var(--lc);min-width:0}
 .zc .ze{font-size:34px;line-height:1.2}
 .zc .zn{font-weight:800;line-height:1.35;margin-top:4px}
@@ -559,6 +560,18 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 .fx-rpi .pl{fill:var(--plate);stroke:var(--plate-edge);stroke-width:1.5}
 .fx-rpi .pt{fill:var(--plate-ink);font-weight:700;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
 .fx-rpi .rule{stroke:var(--plate-ink);stroke-width:1.2}
+.cmedia{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.cm-ph .phc{margin:0;box-shadow:none;border:2px solid var(--line)}
+.cm-fig{background:var(--panel);border-radius:14px;color:var(--text)}
+.cm-fig .pf-tag{margin:0 0 6px}
+.cm-fig .fa-fig,.cm-fig .fb-fig{margin:0}
+.cm-row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cm-x{flex:1;min-width:0}
+.cm-x .rv-map{margin:0 !important}
+.rv-keyb{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+.cm-nos{display:flex;flex-wrap:wrap;gap:6px}
+.cm-nos span{background:var(--panel2);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800}
+.card.funny .cm-fig{padding:8px}
 .fx-zu{display:flex;align-items:center;gap:6px;padding:6px 10px 0;font-size:12px;color:var(--sub)}
 .fx-phs{padding:10px 10px 0}
 .fx-phs .phc{margin:0 0 12px;box-shadow:none;border:2px solid var(--line)}
@@ -1818,6 +1831,7 @@ const pf_IC = {
   kag: () => `<rect x="20" y="34" width="4" height="20" fill="${pf_PC}"/><rect x="5" y="4" width="34" height="32" rx="3" fill="#1b1f24"/><circle cx="15" cy="20" r="6" fill="#ffd23f"/><circle cx="29" cy="20" r="6" fill="#ffd23f"/>`,
   stone: () => `<rect x="10" y="4" width="24" height="48" rx="3" fill="#a3a59c" stroke="#6f7268" stroke-width="1"/><rect x="19" y="10" width="6" height="8" fill="#4a4c45"/><rect x="19" y="21" width="6" height="8" fill="#4a4c45"/><rect x="19" y="32" width="6" height="8" fill="#4a4c45"/>`,
   shop: () => `<rect x="4" y="22" width="36" height="30" fill="#e9edf2" stroke="${pf_ED}" stroke-width=".8"/><rect x="2" y="12" width="40" height="12" rx="2" fill="#7d8896"/><rect x="8" y="16" width="28" height="4" fill="#ffffff"/><rect x="10" y="32" width="10" height="20" fill="#8fb8de"/><rect x="24" y="32" width="10" height="10" fill="#8fb8de"/>`,
+  gst: () => `<clipPath id="pf-gst"><rect x="2" y="18" width="40" height="13" rx="2"/></clipPath><rect x="7" y="22" width="4" height="30" fill="${pf_PC}"/><rect x="33" y="22" width="4" height="30" fill="${pf_PC}"/><rect x="2" y="18" width="40" height="13" rx="2" fill="#ffd23f"/><g clip-path="url(#pf-gst)">${[0,1,2,3,4,5].map(i=>`<path d="M${i*9-4} 31l10-13h4l-10 13z" fill="#e2463b"/>`).join("")}</g>`,
   em: e => ""
 };
 const pf_icon = (spec, lb) => { const [k,...a] = spec;
@@ -2047,13 +2061,14 @@ function funCard(){
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="from">${l.e} 図鑑 No.${String(l.id+1).padStart(2,"0")}「${l.t}」より</span><button class="smallbtn" id="funBtn">🎲 ほかのネタ</button></div></div>`;
 }
 function renderZukan(){
-  let h = funCard() + `<p class="note">日本マップの手がかりカード ${LESSONS.length}枚。くわしい見分けかたは、各カードのボタンから早見表で引いてね。</p>`;
+  let h = funCard() + `<p class="note">日本マップの手がかりカード ${LESSONS.length}枚。図解と実際の写真つき。くわしい見分けかたは、各カードのボタンから早見表で引いてね。</p>`;
   LEVELS.forEach((L,li)=>{
     const ls = byLevel(L.key), stars = "★".repeat(li+1);
     h += `<div class="zhead"><b>${L.e} ${L.name}のカード</b><span>${ls.length}枚</span></div><div class="zgrid" style="--lc:${L.color}">`;
     ls.forEach(l=>{
       const cat = CATS.find(c=>c.k===l.cat);
-      h += `<div class="zc"><div class="ze">${l.e}</div><div class="zr">${stars} No.${String(l.id+1).padStart(2,"0")}</div><div class="zn">${l.t}</div><div class="zp">${l.pt}</div><div class="zf">${l.fun}</div>${cat?`<button class="zj" data-jump="${l.cat}">🔎 ${cat.n}</button>`:""}</div>`;
+      const md = cardMedia({t:l.t, media:{fig:l.id, phs:phList(p=>p.lessons.includes(l.id)).map(p=>p.key)}});
+      h += `<div class="zc"><div class="zh"><span class="ze">${l.e}</span><div><div class="zr">${stars} No.${String(l.id+1).padStart(2,"0")}</div><div class="zn">${l.t}</div></div></div><div class="zp">${l.pt}</div>${md}<div class="zf">💡 ${l.fun}</div>${cat?`<button class="zj" data-jump="${l.cat}">🔎 ${cat.n}</button>`:""}</div>`;
     });
     h += "</div>";
   });
@@ -2072,6 +2087,73 @@ function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("sho
 /* ================= 早見表 ================= */
 const strip = s => s.replace(/<[^>]+>/g,"");
 const norm = s => strip(s).toLowerCase().replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60)).replace(/[０-９ａ-ｚ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xfee0)).replace(/[\s　]+/g," ");
+
+/* ================= 画像つき説明（カードに写真・図解を添える） =================
+   phs: 写真キー（PHOTOS）／fig: 図鑑カードの図（FIGS の番号）／ico: 小さな図解（pf_icon の指定）／
+   rmap: 地方キー（ミニ地図）／hl: ミニ地図で塗る県と色／html: そのほかの図解
+   写真は Wikimedia Commons の自由ライセンス写真のみ。図解はカード本文の内容だけを絵にしたイメージ図。 */
+const CM_FIG = `<span class="pf-tag fg">図解（イメージ）</span>`;
+const cm_keys = ["Z","R","C","W","S"].map((k,i)=>`<g transform="translate(${8+i*64},6)"><rect width="54" height="50" rx="9" class="rv-keyb"/><text x="27" y="34" font-size="24" text-anchor="middle" class="rv-tx">${k}</text></g>`).join("");
+const cm_mini = (colorOf, lb) => rv_tileMap(colorOf, {mini:true, max:150, aria:lb});
+const CMEDIA = {
+ "sign|青看板": {fig:0, phs:["c_aokanban_3"]},
+ "sign|カーブミラー・反射ポール": {phs:["c_curvemirror_4"]},
+ "sign|工事看板": {fig:3},
+ "sign|学校": {fig:4},
+ "sign|「○○区」": {fig:5},
+ "road|標識のカタチ": {fig:1, phs:["c_kokudo_4"]},
+ "road|県道標識": {fig:2, phs:["c_kendo_0"]},
+ "road|国道番号のきほん": {fig:6},
+ "tel|2桁目でざっくり地方": {fig:8},
+ "pole|管轄のズレ": {fig:10},
+ "bldg|❄️ 雪国": {fig:14, phs:["c_arrowpole_0","c_vsignal_0"]},
+ "bldg|🌺 沖縄": {fig:15, phs:["c_ishigantou_0"]},
+ "bldg|🏠 石州瓦（赤い瓦）": {fig:21, phs:["c_sekishu_0"]},
+ "road2|ひし形マーク": {fig:18, ico:["dia"]},
+ "road2|「止まれ」の路面標示": {ico:["tom"]},
+ "road2|🔴 赤いステッカー": {fig:19, ico:["pole",[["b","#e2463b",14,9]]]},
+ "road2|🟡🔴 黄色と赤のしましま": {ico:["pole",[["b","#ffd23f",12,3],["b","#e2463b",15,3],["b","#ffd23f",18,3],["b","#e2463b",21,3],["b","#ffd23f",24,3]]]},
+ "road2|🟢 緑のステッカー": {ico:["pole",[["q","#2fae66",14,8]]]},
+ "road2|🔵 青いステッカー": {ico:["pole",[["q","#2f7fe0",14,8]]]},
+ "road2|🟡 自治体名の上下に黄色": {ico:["pole",[["b","#ffd23f",10,4],["w","#ffffff",16,14],["b","#ffd23f",25,4]]]},
+ "road2|🔺 赤いシェブロン": {ico:["chev"]},
+ "road2|🍊 黄色（夏みかん色）のガードレール": {fig:20, phs:["c_yamaguchi_guard_0"]},
+ "road2|赤黄ななめしましまのガードレール": {ico:["gst"]},
+ "local|キリル文字が並んでる": {phs:["c_nemuro_cyr_0"]},
+ "local|信号機の地名プレート（北海道）": {fig:22},
+ "local|消火栓（北海道）": {phs:["c_hydrant_sapporo_0"], ico:["hyd",["#ffd23f","#e2463b","#2f7fe0"]]},
+ "local|青いサイクリングレーン": {ico:["lane"]},
+ "local|岩木山（津軽富士）": {phs:["c_iwakisan_0"]},
+ "local|カーメタ": {fig:23},
+ "chain|セイコーマート": {phs:["c_seicomart_0"]},
+ "chain|ゆめタウン": {phs:["c_youme_0"]},
+ "chain|エディオン": {fig:16},
+ "plate|🎨 プレートの色": {fig:17, phs:["c_plates_0"]},
+ "geo|方角バー": {fig:7},
+ "geo|海・山のひらけ方": {html:()=>cm_mini(n=>({"秋田":"#7fb2ff","山形":"#7fb2ff","鳥取":"#7fb2ff","島根":"#7fb2ff","新潟":"#7fb2ff","岩手":"#8fe3cf","宮城":"#8fe3cf","福島":"#8fe3cf","高知":"#8fe3cf","青森":["#7fb2ff","#8fe3cf"]})[n],"日本海側と太平洋側の例")+rv_legend([["#7fb2ff","日本海側","北・西がひらける"],["#8fe3cf","太平洋側","東・南がひらける"]])},
+ "geo|東西に長い1本道": {fig:24, html:()=>cm_mini(n=>["秋田","山形","千葉","宮崎"].includes(n)?"#ffab76":null,"南北に長い海岸線をもつ県の例")+rv_legend([["#ffab76","秋田・山形・千葉・宮崎","海ぞいの東西の長い道は候補外"]])},
+ "geo|読みが独特な地名": {html:()=>cm_mini(n=>n==="北海道"?"#8cc4ff":n==="沖縄"?"#ffc2dd":null,"北海道と沖縄")+rv_legend([["#8cc4ff","北海道","アイヌ語由来の地名"],["#ffc2dd","沖縄","琉球の言葉由来の地名"]])},
+ "tech|満点の条件": {fig:25},
+ "tech|キー操作": {html:()=>`<svg viewBox="0 0 330 62" width="100%" role="img" aria-label="キー操作" style="max-width:360px;display:block;height:auto">${cm_keys}</svg>`+rv_legend([["#e3e7ee","Z","1つ前にもどる"],["#e3e7ee","R","スタートにもどる"],["#e3e7ee","C","チェックポイントにもどる"],["#e3e7ee","W・S","前後に移動"]])},
+ "tech|Googleマップの色": {html:()=>rv_legend([["#e2463b","病院＝赤","引いても見える"],["#5d6470","学校＝濃いグレー",""],["#2fae66","公園・緑地＝緑",""],["#2f7fe0","川や海＝青",""],["#2fae66","高速IC＝緑",""]])},
+ "tech|地域と関係ない番号": {html:()=>`<div class="cm-nos">${["090・080・070 携帯","050 IP電話","0120・0800 フリーダイヤル"].map(x=>`<span>🚫 ${x}</span>`).join("")}</div>`}
+};
+/* 地方別まとめの文字メモにはミニ地図、豆知識には元の図を添える */
+rv_REG.forEach(([k,n,c,d,ps])=>{ const r = REF.find(r=>r.c==="region" && r.t.endsWith(" "+n)); if(r) r.media = {html:()=>cm_mini(p=>ps.includes(p)?c:null, n+"の位置")}; });
+REF.forEach(r=>{ const m = CMEDIA[r.c+"|"+r.t]; if(m) r.media = m; });
+LESSONS.forEach(l=>{ const r = REF.find(r=>r.c==="fun" && r.t===l.e+" "+l.t); if(r) r.media = {fig:l.id}; });
+function cardMedia(r, shown){
+  const m = r.media; if(!m) return "";
+  let h = "";
+  (m.phs||[]).filter(k=>!(shown&&shown.has(k))).forEach(k=>{ const P = PHOTOS.find(p=>p.key===k); if(P) h += `<div class="cm-ph"><span class="pf-tag ph">📷 実際の写真</span>${phCard(P)}</div>`; });
+  let f = ""; if(m.fig!=null && typeof FIGS[m.fig]==="function"){ try{ f = FIGS[m.fig](); }catch(e){ f = ""; } }
+  let x = ""; if(m.html){ try{ x = m.html(); }catch(e){ x = ""; } }
+  const ic = m.ico ? `<span class="pf-ic">${pf_icon(m.ico, strip(r.t))}</span>` : "";
+  if(ic || x) h += `<div class="cm-fig cm-sm">${CM_FIG}<div class="cm-row">${ic}${x?`<div class="cm-x">${x}</div>`:""}</div></div>`;
+  if(f) h += `<div class="cm-fig">${CM_FIG}${f}</div>`;
+  return h ? `<div class="cmedia">${h}</div>` : "";
+}
+
 REF.forEach(r=>{ r.idx = norm(r.t+" "+r.b+" "+(r.k||"")+" "+(r.cap||"")+" "+(CATS.find(c=>c.k===r.c)||{}).n); });
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function hl(html, terms){
@@ -2101,13 +2183,14 @@ function renderRef(){
     let viz = "";
     if(!terms.length && REFVIZ[c.k]){ try{ viz = REFVIZ[c.k](); }catch(e){ viz = ""; } }
     if(viz) h += `<div class="viz">${viz}</div>`;
+    const shown = new Set(terms.length ? [] : phList(p=>p.cats.includes(c.k)).map(p=>p.key));
     if(!terms.length) h += phBlock(phList(p=>p.cats.includes(c.k)));
     if(viz) h += `<details class="memo"${state.cat===c.k?" open":""}><summary>${c.ml||"📝 文字のメモ"} ${rs.length}件</summary>`;
     const cards = rs.filter(r=>!r.mini), minis = rs.filter(r=>r.mini);
     cards.forEach(r=>{
       h += r.img
         ? `<div class="card hasimg"><div class="txt"><div class="ct">${hl(r.t,terms)}</div><div class="cb">${hl(r.b,terms)}</div></div><figure class="plate">${r.img}<figcaption>${r.cap}</figcaption></figure></div>`
-        : `<div class="card${r.funny?" funny":""}${r.id?" pf":""}"${r.id?` id="${r.id}"`:""}><div class="ct">${hl(r.t,terms)}</div><div class="cb">${hl(r.b,terms)}</div></div>`;
+        : `<div class="card${r.funny?" funny":""}${r.id?" pf":""}"${r.id?` id="${r.id}"`:""}><div class="ct">${hl(r.t,terms)}</div><div class="cb">${hl(r.b,terms)}</div>${cardMedia(r, shown)}</div>`;
     });
     if(minis.length){
       const wide = minis[0].wide;

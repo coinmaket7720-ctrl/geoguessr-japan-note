@@ -1,5 +1,5 @@
 /* ジオゲ日本ノート オフライン用。アプリを更新したら VERSION を上げてね */
-const VERSION = "v7";
+const VERSION = "v8";
 const CACHE = "ggjp-" + VERSION;
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png",

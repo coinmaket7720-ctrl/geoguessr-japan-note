@@ -559,6 +559,10 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 .fx-rpi .pl{fill:var(--plate);stroke:var(--plate-edge);stroke-width:1.5}
 .fx-rpi .pt{fill:var(--plate-ink);font-weight:700;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
 .fx-rpi .rule{stroke:var(--plate-ink);stroke-width:1.2}
+.fx-zu{display:flex;align-items:center;gap:6px;padding:6px 10px 0;font-size:12px;color:var(--sub)}
+.fx-phs{padding:10px 10px 0}
+.fx-phs .phc{margin:0 0 12px;box-shadow:none;border:2px solid var(--line)}
+.fx-noph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 10px 0;font-size:13px;color:var(--sub)}
 .fx-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 10px 0}
 .fx-chips span{background:var(--panel2);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:800}
 .fx-tel{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:8px 10px 0;font-size:13px}
@@ -1733,16 +1737,20 @@ FIGS[10] = () => (fx_fig10 ? fx_fig10() : "") + fx_poleGrid();
 
 /* ===== 地方別まとめ：地方カード ===== */
 const fx_RC = {
- hk:{e:"🐻",poles:["北海道電力"],chips:["⚡ 数字だらけの電柱","🚦 縦型信号","↓ 矢印ポール","🛢️ 灯油タンク","🔺 赤シェブロン","🏪 セイコーマート"],tel:["011 札幌","0138 函館","0166 旭川","0154 釧路","0155 帯広","0157 北見"],next:["局番で都市を決める","札幌＝条丁目の信号・黄色い消火栓","キリル文字なら根室・稚内"]},
+ hk:{e:"🐻",ph:["c_arrowpole_0","c_seicomart_0"],poles:["北海道電力"],chips:["⚡ 数字だらけの電柱","🚦 縦型信号","↓ 矢印ポール","🛢️ 灯油タンク","🔺 赤シェブロン","🏪 セイコーマート"],tel:["011 札幌","0138 函館","0166 旭川","0154 釧路","0155 帯広","0157 北見"],next:["局番で都市を決める","札幌＝条丁目の信号・黄色い消火栓","キリル文字なら根室・稚内"]},
  th:{e:"🍎",poles:["東北電力"],chips:["⚡ 横向きプレート","❄️ 雪国サイン","🗻 西に岩木山＝青森西部"],tel:["017 青森","018 秋田","019 盛岡","022 仙台","023 山形","024 福島"],next:["海の向きで日本海側か太平洋側か","国道4号＝内陸／6号＝太平洋／7号＝日本海"]},
  kt:{e:"🗼",poles:["東京電力"],chips:["⚡ 横書き漢字","🏙️「都道」なら東京","🏢「区」→23区か政令市"],tel:["03 23区","042 多摩","043 千葉","044 川崎","045 横浜","048 さいたま","027 群馬","028 栃木","029 茨城"],next:["局番で都県をしぼる","ナンバーの地名もチェック"]},
  cb:{e:"🗻",poles:["東北電力","北陸電力","東京電力","中部電力"],pl:["新潟","北陸3県","山梨・静岡東","長野・岐阜・愛知・静岡西"],chips:["⚡ 県で電力会社が変わる","🔢 北陸は4桁で県","❄️ 北陸・新潟は雪国","🔷 静岡のひし形"],tel:["025 新潟","076 金沢・富山","0776 福井","055 甲府","026 長野","058 岐阜","052 名古屋","054 静岡","053 浜松"],next:["電柱で県のグループを決める","北陸4桁：0〜3富山／4〜7石川／8〜9福井"]},
  kk:{e:"🏯",poles:["関西電力"],chips:["⚡ 縦書き","🔵 大阪は青ステッカー","🟡 自治体名の上下に黄","🛑「止まれ」滋賀・和歌山","🏛️「府道」＝京都・大阪"],tel:["06 大阪市","072 大阪府下","075 京都","078 神戸","077 滋賀","0742 奈良","073 和歌山"],next:["局番で府県をしぼる","福井の西部も関西電力"]},
- cg:{e:"🍊",poles:["中国電力"],chips:["🚧 赤黄しまガードレール","🍊 山口は黄色（夏みかん色）","🟥 赤い石州瓦","🟡 自治体名の上下に黄"],tel:["082 広島","084 福山","086 岡山","083 山口","0852 松江","0857 鳥取"],next:["電柱は形が混在→看板・局番を優先","海が北＝山陰（9号）／南＝山陽（2号）"]},
+ cg:{e:"🍊",ph:["c_yamaguchi_guard_0","c_sekishu_0"],poles:["中国電力"],chips:["🚧 赤黄しまガードレール","🍊 山口は黄色（夏みかん色）","🟥 赤い石州瓦","🟡 自治体名の上下に黄"],tel:["082 広島","084 福山","086 岡山","083 山口","0852 松江","0857 鳥取"],next:["電柱は形が混在→看板・局番を優先","海が北＝山陰（9号）／南＝山陽（2号）"]},
  sk:{e:"🚲",poles:["四国電力"],chips:["⚡ 左寄せカタカナ","🟨 黄赤しまのポール","🚲 愛媛の青いレーン"],tel:["087 香川","088 徳島・高知","089 愛媛"],next:["北に瀬戸内海＝香川・愛媛北部","南に太平洋＝高知・徳島南部"]},
  ks:{e:"🌋",poles:["九州電力"],chips:["⚡ カナ1字＋数字","🔴 赤ステッカー＝熊本","🟢 緑＝宮崎・大分の一部","🛍️ ゆめタウン"],tel:["092 福岡","093 北九州","0952 佐賀","095 長崎","096 熊本","097 大分","0985 宮崎","099 鹿児島"],next:["ステッカーの色で県","軽トラ撮影なら五島列島"]},
- ok:{e:"🌺",poles:["沖縄電力"],chips:["⚡ プレート3枚","🏠 コンクリの四角い家","🪨 石垣","💧 屋根に貯水タンク"],tel:["098 沖縄"],next:["独特な読みの地名","「わ」ナンバー（レンタカー）が多い"]}
+ ok:{e:"🌺",ph:["c_ishigantou_0","c_yanbaru_0"],poles:["沖縄電力"],chips:["⚡ プレート3枚","🏠 コンクリの四角い家","🪨 石垣","💧 屋根に貯水タンク"],tel:["098 沖縄"],next:["独特な読みの地名","「わ」ナンバー（レンタカー）が多い"]}
 };
+/* 地方カードの実際の写真（PHOTOS から key で引く。Wikimedia Commons の自由ライセンス写真） */
+const fx_rphotos = R => { const L = (R.ph||[]).map(k=>PHOTOS.find(p=>p.key===k)).filter(Boolean);
+  return L.length ? `<div class="fx-phs">${L.map(P=>`<span class="pf-tag ph">📷 実際の写真</span>${phCard(P)}`).join("")}</div>`
+                  : `<p class="fx-noph"><span class="pf-tag fg">図解（イメージ）</span>この地方の実際の写真はまだないよ。図とチップで覚えよう</p>`; };
 const fx_regionCards = () => `<div class="fx-h">🗾 地方カード（タップでジャンプ）</div><div class="fx-rjump">${rv_REG.map(([k,n,c])=>`<a href="#rc-${k}" class="fx-rj" style="--rc:${c}">${fx_RC[k].e} ${n}</a>`).join("")}</div>`+
  rv_REG.map(([k,n,c,d,ps])=>{
   const R = fx_RC[k];
@@ -1751,7 +1759,9 @@ const fx_regionCards = () => `<div class="fx-h">🗾 地方カード（タップ
   return `<div class="fx-rc" id="rc-${k}" style="--rc:${c}">
    <div class="fx-rh"><b>${R.e} ${n}</b><span>まずこれ：${d}</span></div>
    <div class="fx-rb"><div class="fx-rm">${map}</div><div class="fx-rp${R.poles.length>1?" many":""}">${poles}</div></div>
+   <div class="fx-zu"><span class="pf-tag fg">図解（イメージ）</span>電柱プレートと地図はイメージ図だよ</div>
    <div class="fx-chips">${R.chips.map(x=>`<span>${x}</span>`).join("")}</div>
+   ${fx_rphotos(R)}
    <div class="fx-tel"><b>☎️</b>${R.tel.map(x=>{const [a,...b]=x.split(" ");return `<span><i>${a}</i>${b.join(" ")}</span>`;}).join("")}</div>
    <div class="fx-next"><b>👀 つぎはここ</b>${R.next.map((x,i)=>`<span>${i+1}. ${x}</span>`).join("")}</div>
   </div>`;}).join("") + rv_note("イメージ図。地図はおおよその位置、プレートの文字・数字は例だよ");

@@ -569,6 +569,8 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 .cm-x{flex:1;min-width:0}
 .cm-x .rv-map{margin:0 !important}
 .rv-keyb{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+.cm-pex{max-width:150px}
+.cm-pex svg{max-width:100%;height:auto}
 .cm-nos{display:flex;flex-wrap:wrap;gap:6px}
 .cm-nos span{background:var(--panel2);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800}
 .card.funny .cm-fig{padding:8px}
@@ -2138,6 +2140,19 @@ const CMEDIA = {
  "tech|Googleマップの色": {html:()=>rv_legend([["#e2463b","病院＝赤","引いても見える"],["#5d6470","学校＝濃いグレー",""],["#2fae66","公園・緑地＝緑",""],["#2f7fe0","川や海＝青",""],["#2fae66","高速IC＝緑",""]])},
  "tech|地域と関係ない番号": {html:()=>`<div class="cm-nos">${["090・080・070 携帯","050 IP電話","0120・0800 フリーダイヤル"].map(x=>`<span>🚫 ${x}</span>`).join("")}</div>`}
 };
+/* 国道1〜12号：カードに書いてある「両はし」の都市がある都道府県を地図で示す（経路は描かない） */
+const cm_city = {"東京":"東京","大阪":"大阪","北九州":"福岡","鹿児島":"鹿児島","青森":"青森","函館":"北海道","札幌":"北海道","旭川":"北海道","仙台":"宮城","新潟":"新潟","京都":"京都","下関":"山口","松山":"愛媛","徳島":"徳島"};
+const cm_ctr = n => { const t = rv_P.find(x=>x[0]===n); if(!t) return null; const [,,c,row,w,h]=t; return [2+c*28+(26+((w||1)-1)*28)/2, 2+row*28+(n==="沖縄"?8:0)+(26+((h||1)-1)*28)/2]; };
+const cm_route = (a,b) => { const pa=cm_city[a], pb=cm_city[b], A=cm_ctr(pa), B=cm_ctr(pb);
+  const ln = (A&&B&&pa!==pb) ? `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#e2463b" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/>` : "";
+  const dots = [A,B].filter(Boolean).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#e2463b" stroke="#ffffff" stroke-width="2.5"/>`).join("");
+  return rv_tileMap(n=>(n===pa||n===pb)?"#ffd75e":null,{mini:true,max:170,aria:a+"から"+b,extra:ln+dots})
+    + rv_legend([["#ffd75e",a+" − "+b, pa===pb ? "どちらも"+pa+"の中" : "両はしの都市がある"+pa+"・"+pb]]); };
+REF.filter(r=>r.c==="road" && /^\d+号$/.test(r.t)).forEach(r=>{ const [a,b] = r.b.split("−"); if(a&&b) r.media = {html:()=>cm_route(a,b)}; });
+CMEDIA["geo|太陽"] = {html:()=>cm_mini(n=>n==="北海道"?"#8cc4ff":n==="沖縄"?"#ffc2dd":null,"北海道と沖縄の位置")
+  + `<svg viewBox="0 0 300 120" width="100%" role="img" aria-label="昼の太陽はどこでも南の空" style="max-width:300px;display:block;height:auto"><path d="M20 100 Q150 0 280 100" fill="none" stroke="#ffbf1f" stroke-width="3" stroke-dasharray="6 6"/><circle cx="150" cy="50" r="18" fill="#ffbf1f"/><line x1="10" y1="100" x2="290" y2="100" class="rv-gl" stroke="#9aa3ad" stroke-width="2"/><text x="20" y="116" font-size="13" class="rv-tx">東</text><text x="150" y="116" font-size="13" text-anchor="middle" class="rv-tx">南</text><text x="280" y="116" font-size="13" text-anchor="end" class="rv-tx">西</text></svg>`
+  + rv_legend([["#ffbf1f","昼の太陽は南の空","北海道（青）でも沖縄（ピンク）でも同じ。高さが少しちがうだけで、場所の決め手にはならないよ"]])};
+CMEDIA["pole|🖼️ 図の見かた"] = {html:()=>`<div class="cm-pex">${POLE_IMG["東京電力"]?POLE_IMG["東京電力"][0]:""}</div>`+rv_legend([["#e3e7ee","図の例：東京電力","横書きの漢字＋数字。地名や数字は例だよ"]])};
 /* 地方別まとめの文字メモにはミニ地図、豆知識には元の図を添える */
 rv_REG.forEach(([k,n,c,d,ps])=>{ const r = REF.find(r=>r.c==="region" && r.t.endsWith(" "+n)); if(r) r.media = {html:()=>cm_mini(p=>ps.includes(p)?c:null, n+"の位置")}; });
 REF.forEach(r=>{ const m = CMEDIA[r.c+"|"+r.t]; if(m) r.media = m; });
